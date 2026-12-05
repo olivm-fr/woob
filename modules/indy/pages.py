@@ -28,8 +28,8 @@ class BankTransaction(FrenchTransaction):
     PATTERNS = [
         (re.compile(r'^RET(RAIT) DAB (?P<dd>\d{2})/(?P<mm>\d{2}) (?P<text>.*)'), FrenchTransaction.TYPE_WITHDRAWAL),
         (re.compile(r'^(CARTE|CB ETRANGER|CB) (?P<dd>\d{2})/(?P<mm>\d{2}) (?P<text>.*)'), FrenchTransaction.TYPE_CARD),
-        (re.compile(r'^(?P<category>VIR(EMEN)?T? (SEPA)?(RECU|FAVEUR)?)( /FRM)?(?P<text>.*)'), FrenchTransaction.TYPE_TRANSFER),
-        (re.compile(r'^PRLV (?P<text>.*)( \d+)?$'), FrenchTransaction.TYPE_ORDER),
+        (re.compile(r'^(?P<category>VIR(EMEN)?T? (SEPA)?(RECU|FAVEUR)?)(DE )?( /FRM)?(?P<text>.*)'), FrenchTransaction.TYPE_TRANSFER),
+        (re.compile(r'^(?P<category>PRLV) (?P<text>.*)( \d+)?$'), FrenchTransaction.TYPE_ORDER),
         (re.compile(r'^(CHQ|CHEQUE) .*$'), FrenchTransaction.TYPE_CHECK),
         (re.compile(r'^(AGIOS /|FRAIS) (?P<text>.*)'), FrenchTransaction.TYPE_BANK),
         (re.compile(r'^(CONVENTION \d+ |F )?COTIS(ATION)? (?P<text>.*)'), FrenchTransaction.TYPE_BANK),
@@ -40,5 +40,5 @@ class BankTransaction(FrenchTransaction):
         (re.compile(r'^ACHATS (CARTE|CB)'), FrenchTransaction.TYPE_CARD_SUMMARY),
         (re.compile(r'^ANNUL (?P<text>.*)'), FrenchTransaction.TYPE_PAYBACK),
         (re.compile(r'^(CT|DD|BK Load) (?P<text>.*)'), FrenchTransaction.TYPE_TRANSFER),
-        (re.compile(r'^Virement instantané (?P<text>.*)'), FrenchTransaction.TYPE_TRANSFER)
+        (re.compile(r'^(?P<category>Virement)( instantané)?( de)? (?P<text>.*)'), FrenchTransaction.TYPE_TRANSFER)
     ]

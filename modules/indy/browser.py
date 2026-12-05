@@ -137,34 +137,37 @@ class IndyApiBrowser(APIBrowser, StatesMixin):
     def get_account(self, _id):
         return find_object(self.get_accounts(), id=_id, error=AccountNotFound)
 
-    def _get_paginated(self, *args, **kwargs):  # Warning : untested !
-        kwargs.setdefault('params', {})['page'] = 1
-
-        nbTransactions = 0
+    def _get_paginated(self, *args, **kwargs):
         while True:
             response = self.request(*args, **kwargs).json()
-            nbTransactions += len(response['transactions'])
             for t in response['transactions']:
                 yield t
-            if nbTransactions >= response['nbTransactions']:
-                break  # current indy app implementation is : get pages until transactions=[]
-            kwargs['params']['page'] += 1
+            if not response['hasMoreTransactions']:
+                break
+            kwargs['json']['uiPaginationDesc']['after'] = response['nextCursor']
 
 
     @need_login
     def get_transactions(self, account):
-        response = self._get_paginated(f'/api/transactions/transactions-list?bankAccountIds%5B%5D={account.id}', method='GET')
+        response = self._get_paginated(f'/api/transactions', method='POST', json={
+            'uiFilterDesc': {'bankAccountIds': [account.id]},
+            'uiPaginationDesc': {'type': 'cursor'},
+            'withTotal': False,
+            'groupTypes': []})  # on web, there is 'groupTypes': ['tapToPayFees'] , but PDF exports list per-lines
         for t in response:
-            trans = self._parse_transaction(t)
-            if trans is not None:
-                yield trans
+            try:
+                trans = self._parse_transaction(t)
+                if trans is not None:
+                    yield trans
+            except KeyError:
+                self.logger.error('Transaction not parsable : %s', str(t))
 
     def _parse_transaction(self, trans):
         t = BankTransaction()
         if trans['isDeleted']:
             self.logger.debug("Transaction deleted, ignored : %s", str(trans))
             return None
-        date = datetime.fromisoformat(trans['created_at'])  # see also date field, without timezone though
+        date = datetime.fromisoformat(trans['timeStamps']['createdAt'])  # see also date field, without timezone though
         t.parse(
             date,
             trans['rawDescription'],  # re.sub(r'[ ]+', ' ', ' '.join([s for s in [trans['description'], trans['rawDescription']] if s is not None and len(s) > 0]))
