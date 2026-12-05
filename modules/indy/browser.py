@@ -119,7 +119,7 @@ class IndyApiBrowser(APIBrowser, StatesMixin):
         try:
             response = self.request('/api/bank-connector/bank-accounts?withAvailableBalanceInCents=false&withConnectorBankAccountStatus=true', method='GET').json()
         except ClientError:
-            self.session.cookies.update('bearer_token', None)
+            self.session.cookies.update({'bearer_token': None})
             raise
 
         for r in response['bankAccounts']:
